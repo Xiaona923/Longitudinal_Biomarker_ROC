@@ -3,13 +3,15 @@
 #' @param object a lsurvROC object.
 #' @param newdata a data.frame for prediction.
 #' @param method character string specifying the monotone method
-#' @param cutoff.type.basis basis function to estimate marker threshold ("FP" = fractional polynomial, "bs" = "B splines", "linear" = linear basis)
-#' @param sens.type.basis basis function to estimate sensitivity levels ("FP" = fractional polynomial, "bs" = "B splines", "linear" = linear basis)
 #' @method predict lsurvROC
 #' @export
-predict.lsurvROC <- function(object, newdata, method = "both", cutoff.type.basis, sens.type.basis, ...){
+predict.lsurvROC <- function(object, newdata, method = "both", ...){
   model_results <- object
-  
+  cutoff.type.basis <- object$param$cutoff.type.basis
+  sens.type.basis <- object$param$sens.type.basis
+  tol = object$param$tol
+  tau = object$param$taus
+    
   my.ROC <- get_ROC(model = model_results$model$model.results,
                     method = method,
                     cutoff.type.basis = cutoff.type.basis,
