@@ -17,9 +17,13 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
   
   if(is.na(method)){#original results
     orig.roc <- data.frame(FalsePos = origin.res$FalsePos, 
-                           TruePos = origin.res$pred.sens)
+                           TruePos = origin.res$pred.sens) %>%
+      add_row(FalsePos = c(0,1), TruePos = c(0, 1)) %>%
+      arrange(FalsePos)
+    
     auc.val <- get_AUC(orig.roc$FalsePos, orig.roc$TruePos)
     thres.out <- data.frame(tau = tau, threshold = as.vector(predicted.cutoff))
+    
     return(list(ROC = orig.roc, AUC = auc.val, threshold = thres.out))
     
   }
