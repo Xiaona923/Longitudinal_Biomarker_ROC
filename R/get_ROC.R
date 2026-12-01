@@ -1,6 +1,28 @@
 
 get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.basis = NULL, my.newdat, tau, tol = 1e3){
   #function to get monotoned ROC curve
+  
+  
+  if (nrow(my.newdat) > 1) {
+    res_list <- lapply(seq_len(nrow(my.newdat)), function(i) {
+      get_ROC(
+        model = model,
+        method = method,
+        cutoff.type.basis = cutoff.type.basis,
+        sens.type.basis = sens.type.basis,
+        my.newdat = my.newdat[i, , drop = FALSE],
+        tau = tau,
+        tol = tol
+      )
+    })
+    
+    return(list(
+      ROC       = lapply(res_list, `[[`, "ROC"),
+      AUC       = sapply(res_list, `[[`, "AUC"),
+      threshold = lapply(res_list, `[[`, "threshold")
+    ))
+  }
+  
   #get original value for threshold & sensitivity
   predicted.cutoff <- pred_spec(model$cutoff.model$model, my.newdat, cutoff.type.basis)
   predicted.sens <- unlist(lapply(model$sensitivity.model, 
