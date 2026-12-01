@@ -15,6 +15,16 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
     filter(model_sens_clean == TRUE) %>% 
     arrange(FalsePos)
   
+  if(is.na(method)){#original results
+    orig.roc <- data.frame(FalsePos = origin.res$FalsePos, 
+                           TruePos = origin.res$pred.sens)
+    auc.val <- get_AUC(orig.roc$FalsePos, orig.roc$TruePos)
+    thres.out <- data.frame(tau = tau, threshold = as.vector(predicted.cutoff))
+    return(list(ROC = orig.roc, AUC = auc.val, threshold = thres.out))
+    
+  }
+  
+  
   if(method == "sensitivity"){#only monotone sensitivity
     mono.roc <-  monotone_value(x = origin.res$FalsePos, 
                                 y.origin = origin.res$pred.sens, ROC = TRUE)
@@ -60,15 +70,7 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
     rownames(mono.roc) = 1:nrow(mono.roc)
     rownames(thres.out) = 1:nrow(thres.out)
     return(list(ROC = mono.roc, AUC = auc.val, threshold = thres.out))
-  }else if(is.na(method)){#original results
-    orig.roc <- data.frame(FalsePos = origin.res$FalsePos, 
-                           TruePos = origin.res$pred.sens)
-    auc.val <- get_AUC(orig.roc$FalsePos, orig.roc$TruePos)
-    thres.out <- data.frame(tau = tau, threshold = as.vector(predicted.cutoff))
-    return(list(ROC = orig.roc, AUC = auc.val, threshold = thres.out))
-    
   }
-  
   
 }
 
