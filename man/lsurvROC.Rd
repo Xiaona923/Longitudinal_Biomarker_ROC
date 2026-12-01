@@ -41,7 +41,7 @@ lsurvROC(
 
 \item{nknot}{if basis function is B splines, need to specify the number of knot}
 
-\item{monotone.method}{user specified method for monotonization.}
+\item{monotone.method}{user specified method for monotonization. \code{both}: monotone both sensitivity and threshold, \code{sensitivity}: monotone sensitivity only, \code{threshold}: monotone threshold only. Default method is \code{both}.}
 
 \item{tol}{a constant used for removing unconverged results}
 
