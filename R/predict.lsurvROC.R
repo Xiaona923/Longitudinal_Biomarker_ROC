@@ -20,15 +20,20 @@ predict.lsurvROC <- function(object, newdata, method = "both", cutoff.type.basis
   rownames(my.ROC$ROC) <- NULL
   
   #get perturbed ROC curves
-  ROC.resap <- lapply(model_results$resap.results, 
+  ROC.resap <- lapply(model_results$model$resap.results, 
                       function(x){get_ROC(x,
                                           method = method,
                                           cutoff.type.basis = cutoff.type.basis,
                                           sens.type.basis = sens.type.basis,
                                           my.newdat = newdata, 
                                           tau = tau)})
-  AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
-  AUC.sd = sd(AUC.resap)
+  if(nrow(newdata) > 1){
+    AUC.resap = do.call(rbind, lapply(ROC.resap, "[[", "AUC"))
+    AUC.sd = apply(AUC.resap, 2, sd)
+  }else{
+    AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
+    AUC.sd = sd(AUC.resap)
+  }
   
   output <- list(model = model_results,
                  ROC = list(ROC = my.ROC$ROC, ROC.resap = ROC.resap),
