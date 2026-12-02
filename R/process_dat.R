@@ -22,7 +22,7 @@ process_dat <- function(my.weights, dat.long, dat.short, time.window){
   dat.full <- left_join(dat.long, dat.short, by = c("id" = "id")) #create formatted time for model fitting 
   
   #specificity
-  dat.spec <- dat.full %>% filter(W <= Y)  %>%
+  dat.spec <- dat.full %>% filter(W < Y)  %>%
     mutate(mod.weight = wt_rsap)
   #sensitivity
   dat.sens <- dat.full %>% filter(Y <= W) %>%
