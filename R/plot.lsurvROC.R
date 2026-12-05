@@ -67,7 +67,8 @@ plot.lsurvROC <- function(x, ROC = FALSE, ...) {
   
   #retain results only if the model has converged
   sens_resap_clean <- mapply(function(x, y){
-    extreme_val <- apply(x, 2, function(q) any(abs(q) > tol)) 
+    # extreme_val <- apply(x, 2, function(q) any(abs(q) > tol)) 
+    extreme_val <- apply(x, 2, function(q) !all(is.finite(q)) || any(abs(q) >= tol))  ##edit: exclude non-finite coefficients and use a consistent tolerance threshold
     x[ , !y | extreme_val] <- NA
     Z = x[, sens_converge]
     
