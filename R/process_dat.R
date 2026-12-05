@@ -26,7 +26,8 @@ process_dat <- function(my.weights, dat.long, dat.short, time.window, s0){
   dat.spec <- dat.full %>% filter(W < Y)  %>%
     mutate(mod.weight = wt_rsap)
   #sensitivity
-  dat.sens <- dat.full %>% filter(Y <= W) %>%
+  #dat.sens <- dat.full %>% filter(Y <= W) %>%
+  dat.sens <- dat.full %>% filter(vtime < Y, Y <= W) %>%    #edit
     mutate(mod.weight = wt_rsap * delta/(G_Y/G_s))
   
   return(list(cutoff.data = dat.spec, 
