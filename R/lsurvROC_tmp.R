@@ -12,7 +12,7 @@ lsurvROC_tmp <- function(model.weight, dat.long, dat.short, time.window,
   design.mat <- model.matrix(formula(spec.fit), data = sensitivity.data)
   est.cutoff <- design.mat %*% spec.fit$coefficients
   # est.outcome <- apply(sensitivity.data$Xt >= est.cutoff, 2, as.numeric)
-  est.outcome <- apply(sensitivity.data$Xt > est.cutoff, 2, as.numeric)
+  est.outcome <- apply(sensitivity.data$Xt > est.cutoff, 2, as.numeric)  ## edit
   #estimated sensitivity
   sens.fit <- apply(est.outcome, 2, fit_sens, data = sensitivity.data, covariates = covariate2, 
                     type.basis = sens.type.basis, nknot = nknot)
