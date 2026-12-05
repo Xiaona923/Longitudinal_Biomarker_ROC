@@ -42,7 +42,7 @@ plot.lsurvROC <- function(x, ROC = FALSE, ...) {
   #check convergence and extreme values
   sens_converge = sapply(model_results$model.results$sensitivity.model, 
 #                         function(x){y = x$model; y$converged & !any(y$coefficients >= tol)})
-  function(x){y = x$model; isTRUE(y$converged) && all(is.finite(y$coefficients)) && all(abs(y$coefficients) < tol)})  ##edit: exclude non-converged models and non-finite or extreme coefficients in both directions
+  function(x){y = x$model; isTRUE(y$converged) && all(is.finite(y$coefficients)) && all(abs(y$coefficients) < tol)})  
   if (any(!sens_converge)) {
     warning(
       paste0(sum(!sens_converge),
@@ -61,14 +61,12 @@ plot.lsurvROC <- function(x, ROC = FALSE, ...) {
                       )})
   sens_resap_converge <- lapply(model_results$resap.results, 
                                 function(x){sens_conv = as.data.frame(
-                                 # lapply(x$sensitivity.model, function(y){y$converged})
-                                  lapply(x$sensitivity.model, function(y){y$model$converged})    ## edit
+                                  lapply(x$sensitivity.model, function(y){y$model$converged})   
                                 )})
   
   #retain results only if the model has converged
   sens_resap_clean <- mapply(function(x, y){
-    # extreme_val <- apply(x, 2, function(q) any(abs(q) > tol)) 
-    extreme_val <- apply(x, 2, function(q) !all(is.finite(q)) || any(abs(q) >= tol))  ##edit: exclude non-finite coefficients and use a consistent tolerance threshold
+    extreme_val <- apply(x, 2, function(q) !all(is.finite(q)) || any(abs(q) >= tol))  
     x[ , !y | extreme_val] <- NA
     Z = x[, sens_converge]
     

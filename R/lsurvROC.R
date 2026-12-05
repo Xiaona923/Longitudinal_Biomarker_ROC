@@ -15,8 +15,9 @@
 #' @param nResap a numeric value to perform perturbation resampling. The default value = 200. Larger value can generate more accurate ASE value
 #' @param show_plots if TRUE then the time-varying coefficients plot will be displayed
 #' @param nknot if basis function is B splines, need to specify the number of knot
-#' @param monotone.method user specified method for monotonization. `both`: monotone both sensitivity and threshold, `sensitivity`: monotone sensitivity only, `threshold`: monotone threshold only. `NA` will return un-monotoned ROC. Default method is `both`.
+#' @param monotone.method user specified method for monotonization. `both`: monotone both sensitivity and threshold, `sensitivity`: monotone sensitivity only, `threshold`: monotone threshold only. `NA` will return un-monotoned ROC. Default method is `sensitivity`.
 #' @param tol a constant used for removing unconverged results
+#' @param s0 a numeric scalar specifying the maximum biomarker measurement time used for model fitting.
 #' @examples
 #'   data(example_data)
 #'   head(example_data$data.long)
@@ -44,9 +45,13 @@ lsurvROC <- function(dat.long, dat.short,
                                tau, time.window, nResap = 200, 
                                newdata = NULL,
                                nknot = NULL,
-                               monotone.method = "both",
-                               tol = 1e3
+                               monotone.method = "sensitivity",
+                               tol = 1e3,
+                               s0 = NULL
                      ){
+
+  restore.threshold <- monotone.method %in% c("threshold", "both")           
+
  #fit models
   model_results <- lsurvROC_main(dat.long, 
                             dat.short, 
@@ -57,7 +62,9 @@ lsurvROC <- function(dat.long, dat.short,
                             covariate2, 
                             tau, 
                             nResap,
-                            nknot)
+                            nknot,                                        
+                            restore.threshold = restore.threshold,
+                            s0)        
  #get all visit time 
   vtime = sort(unique(dat.long$vtime))
   
@@ -80,8 +87,9 @@ lsurvROC <- function(dat.long, dat.short,
                                             cutoff.type.basis = cutoff.type.basis,
                                             sens.type.basis = sens.type.basis,
                                             my.newdat = newdata, 
-#                                            tau = tau)})
-                                            tau = tau, tol = tol)})  ##edit: use the same tolerance for original and perturbed ROC estimation
+                                            tau = tau,                    
+                                            tol = tol)})                    
+
     AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
     AUC.sd = sd(AUC.resap)
     
@@ -108,7 +116,9 @@ lsurvROC <- function(dat.long, dat.short,
                                 covariate1 = covariate1, 
                                 covariate2 = covariate2,
                                 nknot = nknot, 
-                                tol = tol))
+                                tol = tol,                               
+                                monotone.method = monotone.method))       
+
                    
   }
   

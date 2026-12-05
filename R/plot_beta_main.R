@@ -33,8 +33,7 @@ plot_beta_main <- function(coefficients, beta.Resap, basis,
   }else{
     beta.Resap1 <- do.call(cbind, beta.Resap)
   }
-  # beta.Resap.check <- apply(beta.Resap1, 2, function(x){max(abs(x)) < tol}) #delete extreme values
-  beta.Resap.check <- apply(beta.Resap1, 2, function(x){all(is.finite(x)) && all(abs(x) < tol)})  ##edit: exclude non-finite and extreme perturbation estimates
+  beta.Resap.check <- apply(beta.Resap1, 2, function(x){all(is.finite(x)) && all(abs(x) < tol)})  
   beta.Resap2 <- beta.Resap1[,beta.Resap.check]
   
   intercept_pattern <- paste0(paste(covariates, "$", sep = ""), collapse = "|")

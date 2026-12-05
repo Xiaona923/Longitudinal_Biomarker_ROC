@@ -1,6 +1,12 @@
 
 get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.basis = NULL, my.newdat, tau, tol = 1e3){
   #function to get monotoned ROC curve
+
+  restore.threshold <- method %in% c("threshold", "both")                  
+  if(restore.threshold != isTRUE(model$threshold.restored)){              
+    stop("This method requires a different threshold fitting procedure; refit with the requested monotone.method.")  
+  }                                                                       
+
   
   
   if (nrow(my.newdat) > 1) {
@@ -30,8 +36,7 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
   #only keep converged results
   model_sens_clean <- unlist(lapply(model$sensitivity.model, function(y){ 
     x = y$model
-    # x$converged  & !any(x$coefficients >= tol)
-    isTRUE(x$converged) && all(is.finite(x$coefficients)) && all(abs(x$coefficients) < tol)     ##edit: exclude non-converged models and non-finite or extreme coefficients in both directions
+    isTRUE(x$converged) && all(is.finite(x$coefficients)) && all(abs(x$coefficients) < tol)     
   }))
   
   origin.res <- data.frame(tau = tau, FalsePos = 1 - tau, pred.sens = predicted.sens) %>%
@@ -53,27 +58,32 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
   
   
   if(method == "sensitivity"){#only monotone sensitivity
-    mono.roc <-  monotone_value(x = origin.res$FalsePos, 
-                                y.origin = origin.res$pred.sens, ROC = TRUE)
+
+    mono.roc <- monotone_value(x = origin.res$FalsePos,                      
+                              y.origin = origin.res$pred.sens, ROC = TRUE,  
+                              xout = sort(unique(c(0, origin.res$FalsePos, 1))))  
     auc.val <- get_AUC(mono.roc$x,
                        mono.roc$y.mono)
     colnames(mono.roc) <- c("FalsePos", "TruePos")
-    thres.out <- data.frame(tau = tau, threshold = as.vector(predicted.cutoff)) %>%
-      filter(as.character(tau) %in% as.character(1-mono.roc$FalsePos))
+    thres.out <- data.frame(tau = tau, threshold = as.vector(predicted.cutoff))  
+
     
     rownames(mono.roc) = 1:nrow(mono.roc)
     rownames(thres.out) = 1:nrow(thres.out)
     return(list(ROC = mono.roc, AUC = auc.val, threshold = thres.out))
   }else if(method == "threshold"){#only monotone threshold
-    mono.threshold <-  monotone_value(x = tau, 
-                                      y.origin = predicted.cutoff, ROC = FALSE)
+    mono.threshold <- monotone_value(x = tau,                               
+                                     y.origin = predicted.cutoff,           
+                                     ROC = FALSE, xout = tau)               
+
     colnames(mono.threshold) <- c("tau", "threshold")
-    roc.out <- origin.res %>% 
-      filter(as.character(tau) %in% as.character(mono.threshold$tau)) %>%
-      dplyr::select(FalsePos, pred.sens) %>% rename(TruePos = pred.sens) %>%
-      dplyr::add_row(FalsePos = 0, TruePos = 0) %>%
-      dplyr::add_row(FalsePos = 1, TruePos = 1) %>%
-      arrange(FalsePos)
+
+    roc.out <- origin.res %>%                                               
+      dplyr::select(FalsePos, pred.sens) %>% rename(TruePos = pred.sens) %>%  
+      dplyr::add_row(FalsePos = 0, TruePos = 0) %>%                         
+      dplyr::add_row(FalsePos = 1, TruePos = 1) %>%                         
+      arrange(FalsePos)                                                     
+
       
     auc.val <- get_AUC(roc.out$FalsePos, roc.out$TruePos)
     rownames(roc.out) = 1:nrow(roc.out)
@@ -82,15 +92,16 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
     
   }else if(method == "both"){#monotone both
     #monotone threshold 
-    mono.threshold <-  monotone_value(x = tau, y.origin = predicted.cutoff, ROC = FALSE)
-    origin.res.sub <- origin.res %>% 
-      filter(as.character(tau) %in% as.character(mono.threshold$x))
-    
-    mono.roc <-  monotone_value(x = origin.res.sub$FalsePos, 
-                                y.origin = origin.res.sub$pred.sens)
+    mono.threshold <- monotone_value(x = tau, y.origin = predicted.cutoff, 
+                                     ROC = FALSE, xout = tau)             
+    mono.roc <- monotone_value(x = origin.res$FalsePos,                    
+                              y.origin = origin.res$pred.sens, ROC = TRUE, 
+                              xout = sort(unique(c(0, origin.res$FalsePos, 1))))  
+
     
     auc.val <- get_AUC(mono.roc$x, mono.roc$y.mono)
-    thres.out <- mono.threshold %>% filter(as.character(x) %in% as.character(1-mono.roc$x))
+    thres.out <- mono.threshold                                            
+
     
     colnames(mono.roc) <- c("FalsePos", "TruePos")
     colnames(thres.out) <- c("tau", "threshold")
@@ -101,23 +112,3 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
   
 }
 
-# get_ROC <- function(model, basis, my.newdat, tau, tol = 1e3){
-#   #function to get an ROC curve
-#   predicted.sens <- unlist(lapply(model, 
-#                                   function(x){pred_sens(x$model, my.newdat, basis)}))
-#   model_sens_clean <- unlist(lapply(model, function(y){ 
-#     x = y$model
-#     x$converged  & !any(x$coefficients >= tol)
-#     }))
-#   
-#   origin.res <- data.frame(FalsePos = 1 - tau, pred.sens = predicted.sens) %>%
-#     filter(model_sens_clean == TRUE) %>% 
-#     arrange(FalsePos)
-#   
-#   mono.roc <-  monotone_ROC(FalsePos = origin.res$FalsePos, 
-#                             ROC.original = origin.res$pred.sens)
-#   
-#   auc.val <- get_AUC(mono.roc$FalsePos,
-#                      mono.roc$new_meas)
-#   return(list(ROC = mono.roc, AUC = auc.val))
-# }

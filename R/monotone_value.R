@@ -1,4 +1,11 @@
-monotone_value <- function(x, y.origin, ROC = TRUE){
+
+monotone_value <- function(x, y.origin, ROC = TRUE, xout = NULL){    
+
+
+  ord <- order(x)                                               
+  x <- x[ord]                                                
+  y.origin <- y.origin[ord]                                     
+
   startTau = 0.5
   leftRec <- data.frame(x = rep(NA, length(x)),
                         y.mono = rep(NA, length(x)))
@@ -30,7 +37,9 @@ monotone_value <- function(x, y.origin, ROC = TRUE){
   leftRec <- na.omit(leftRec)
   
   myi = 1
-  rightRec$x[myi] = startTau
+
+  rightRec$x[myi] = x[which.min(abs(startTau-x))]                
+
   rightRec$y.mono[myi] = y.orig[which.min(abs(startTau-x))]
   
   new_idx = 1
@@ -67,10 +76,19 @@ monotone_value <- function(x, y.origin, ROC = TRUE){
     }else{
       mono_roc3 <- mono_roc2 %>% add_row(x = 1, y.mono = 1) %>% arrange(x)
     }
-    return(mono_roc3)
-  }else{
-    return(monoRes)
+    monoRes <- mono_roc3 %>% arrange(x)
   }
+  if(!is.null(xout)){
+    if(nrow(monoRes) == 1L){
+      y.out <- rep(monoRes$y.mono, length(xout))
+    }else{
+      y.out <- stats::approx(monoRes$x, monoRes$y.mono,
+                             xout = xout, method = "linear",
+                             rule = 2)$y
+    }
+    monoRes <- data.frame(x = xout, y.mono = y.out)
+  }
+  return(monoRes)
   
 }
 

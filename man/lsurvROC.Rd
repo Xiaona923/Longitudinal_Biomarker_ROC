@@ -16,8 +16,9 @@ lsurvROC(
   nResap = 200,
   newdata = NULL,
   nknot = NULL,
-  monotone.method = "both",
-  tol = 1000
+  monotone.method = "sensitivity",
+  tol = 1000,
+  s0 = NULL
 )
 }
 \arguments{
@@ -41,9 +42,11 @@ lsurvROC(
 
 \item{nknot}{if basis function is B splines, need to specify the number of knot}
 
-\item{monotone.method}{user specified method for monotonization. \code{both}: monotone both sensitivity and threshold, \code{sensitivity}: monotone sensitivity only, \code{threshold}: monotone threshold only. \code{NA} will return un-monotoned ROC. Default method is \code{both}.}
+\item{monotone.method}{user specified method for monotonization. \code{both}: monotone both sensitivity and threshold, \code{sensitivity}: monotone sensitivity only, \code{threshold}: monotone threshold only. \code{NA} will return un-monotoned ROC. Default method is \code{sensitivity}.}
 
 \item{tol}{a constant used for removing unconverged results}
+
+\item{s0}{a numeric scalar specifying the maximum biomarker measurement time used for model fitting.}
 
 \item{show_plots}{if TRUE then the time-varying coefficients plot will be displayed}
 }

@@ -4,14 +4,7 @@
 \alias{predict.lsurvROC}
 \title{Predict method for lsurvROC objects}
 \usage{
-\method{predict}{lsurvROC}(
-  object,
-  newdata,
-  method = "both",
-  cutoff.type.basis,
-  sens.type.basis,
-  ...
-)
+\method{predict}{lsurvROC}(object, newdata, method = "both", ...)
 }
 \arguments{
 \item{object}{a lsurvROC object.}
@@ -19,10 +12,6 @@
 \item{newdata}{a data.frame for prediction.}
 
 \item{method}{character string specifying the monotone method}
-
-\item{cutoff.type.basis}{basis function to estimate marker threshold ("FP" = fractional polynomial, "bs" = "B splines", "linear" = linear basis)}
-
-\item{sens.type.basis}{basis function to estimate sensitivity levels ("FP" = fractional polynomial, "bs" = "B splines", "linear" = linear basis)}
 }
 \description{
 Predict with newdata for lsurvROC class.

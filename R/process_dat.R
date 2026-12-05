@@ -1,4 +1,4 @@
-process_dat <- function(my.weights, dat.long, dat.short, time.window){
+process_dat <- function(my.weights, dat.long, dat.short, time.window, s0){
   #function to process data for modeling
   #my.weights: without pertubation = 1, with perturbation draw from exp(1)
   #dat.long: long data, each patients can have multiple row representing different visit time and biomarker measurements
@@ -6,6 +6,7 @@ process_dat <- function(my.weights, dat.long, dat.short, time.window){
   #time.window: pre-specified time window
   #id: the column of subject id
   
+  if(!is.null(s0)){dat.long <- dat.long %>% dplyr::filter(vtime <= s0)}
   dat.short$delta.censor <- 1- dat.short$delta
   dat.long$W <- dat.long$vtime + time.window
   dat.long$logt = log(dat.long$vtime + 0.1)
