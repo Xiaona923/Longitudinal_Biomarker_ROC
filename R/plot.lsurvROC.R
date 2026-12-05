@@ -61,7 +61,8 @@ plot.lsurvROC <- function(x, ROC = FALSE, ...) {
                       )})
   sens_resap_converge <- lapply(model_results$resap.results, 
                                 function(x){sens_conv = as.data.frame(
-                                  lapply(x$sensitivity.model, function(y){y$converged})
+                                 # lapply(x$sensitivity.model, function(y){y$converged})
+                                  lapply(x$sensitivity.model, function(y){y$model$converged})    ## edit
                                 )})
   
   #retain results only if the model has converged
