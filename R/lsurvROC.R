@@ -82,8 +82,16 @@ lsurvROC <- function(dat.long, dat.short,
                                             my.newdat = newdata, 
 #                                            tau = tau)})
                                             tau = tau, tol = tol)})  ##edit: use the same tolerance for original and perturbed ROC estimation
+    # AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
+    # AUC.sd = sd(AUC.resap)
+
+    if(nrow(newdata) > 1){  ##edit: calculate AUC SD separately for each row of newdata
+    AUC.resap = do.call(rbind, lapply(ROC.resap, "[[", "AUC"))
+    AUC.sd = apply(AUC.resap, 2, sd)
+    }else{
     AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
     AUC.sd = sd(AUC.resap)
+    }
     
     output <- list(model = model_results,
                    ROC = list(ROC = my.ROC$ROC, ROC.resap = ROC.resap),
