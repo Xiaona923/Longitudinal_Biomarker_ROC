@@ -18,7 +18,7 @@ lsurvROC_tmp <- function(model.weight, dat.long, dat.short, time.window,
     est.cutoff <- threshold_monotone(est.cutoff, tau)                         
   }                                                                           
 
-  est.outcome <- apply(sensitivity.data$Xt >= est.cutoff, 2, as.numeric)
+  est.outcome <- apply(sensitivity.data$Xt > est.cutoff, 2, as.numeric)  
   #estimated sensitivity
   sens.fit <- apply(est.outcome, 2, fit_sens, data = sensitivity.data, covariates = covariate2, 
                     type.basis = sens.type.basis, nknot = nknot)

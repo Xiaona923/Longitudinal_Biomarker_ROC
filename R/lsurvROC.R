@@ -90,8 +90,14 @@ lsurvROC <- function(dat.long, dat.short,
                                             tau = tau,                    
                                             tol = tol)})                    
 
+
+    if(nrow(newdata) > 1){  
+    AUC.resap = do.call(rbind, lapply(ROC.resap, "[[", "AUC"))
+    AUC.sd = apply(AUC.resap, 2, sd)
+    }else{
     AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
     AUC.sd = sd(AUC.resap)
+    }
     
     output <- list(model = model_results,
                    ROC = list(ROC = my.ROC$ROC, ROC.resap = ROC.resap),
