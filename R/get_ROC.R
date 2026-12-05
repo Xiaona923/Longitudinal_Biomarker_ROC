@@ -30,7 +30,8 @@ get_ROC <- function(model, method = "both", cutoff.type.basis = NULL, sens.type.
   #only keep converged results
   model_sens_clean <- unlist(lapply(model$sensitivity.model, function(y){ 
     x = y$model
-    x$converged  & !any(x$coefficients >= tol)
+    # x$converged  & !any(x$coefficients >= tol)
+    isTRUE(x$converged) && all(is.finite(x$coefficients)) && all(abs(x$coefficients) < tol)     ##edit: exclude non-converged models and non-finite or extreme coefficients in both directions
   }))
   
   origin.res <- data.frame(tau = tau, FalsePos = 1 - tau, pred.sens = predicted.sens) %>%
