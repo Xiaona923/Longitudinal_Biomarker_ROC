@@ -41,8 +41,8 @@ plot.lsurvROC <- function(x, ROC = FALSE, ...) {
                                    function(x) coefficients(x$model)))
   #check convergence and extreme values
   sens_converge = sapply(model_results$model.results$sensitivity.model, 
-                         function(x){y = x$model; y$converged & !any(y$coefficients >= tol)})
-  
+#                         function(x){y = x$model; y$converged & !any(y$coefficients >= tol)})
+  function(x){y = x$model; isTRUE(y$converged) && all(is.finite(y$coefficients)) && all(abs(y$coefficients) < tol)})  ##edit: exclude non-converged models and non-finite or extreme coefficients in both directions
   if (any(!sens_converge)) {
     warning(
       paste0(sum(!sens_converge),
