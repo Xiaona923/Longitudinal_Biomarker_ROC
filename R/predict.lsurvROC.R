@@ -28,7 +28,8 @@ predict.lsurvROC <- function(object, newdata, method = "both", ...){
                                           cutoff.type.basis = cutoff.type.basis,
                                           sens.type.basis = sens.type.basis,
                                           my.newdat = newdata, 
-                                          tau = tau)})
+#                                          tau = tau)})
+                                          tau = tau, tol = tol)})  ##edit: use the same tolerance for original and perturbed ROC estimation
   if(nrow(newdata) > 1){
     AUC.resap = do.call(rbind, lapply(ROC.resap, "[[", "AUC"))
     AUC.sd = apply(AUC.resap, 2, sd)
