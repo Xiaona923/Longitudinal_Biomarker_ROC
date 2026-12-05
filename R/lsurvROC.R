@@ -80,7 +80,8 @@ lsurvROC <- function(dat.long, dat.short,
                                             cutoff.type.basis = cutoff.type.basis,
                                             sens.type.basis = sens.type.basis,
                                             my.newdat = newdata, 
-                                            tau = tau)})
+#                                            tau = tau)})
+                                            tau = tau, tol = tol)})  ##edit: use the same tolerance for original and perturbed ROC estimation
     AUC.resap = unlist(lapply(ROC.resap, "[", "AUC"))
     AUC.sd = sd(AUC.resap)
     
