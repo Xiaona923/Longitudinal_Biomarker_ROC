@@ -49,7 +49,7 @@ lsurvROC <- function(dat.long, dat.short,
                                tol = 1e3,
                                s0 = NULL
                      ){
-  tau <- sort(unique(tau))  #edit: sort
+  tau <- sort(unique(tau)) 
   restore.threshold <- monotone.method %in% c("threshold", "both")           
 
  #fit models
